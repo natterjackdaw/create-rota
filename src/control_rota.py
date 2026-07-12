@@ -1,0 +1,57 @@
+from typing import Dict
+import streamlit as st
+
+import calendar
+import datetime as dt
+from dateutil.relativedelta import relativedelta
+
+import src.date_utils as dutils
+
+
+def timings_go_box() -> Dict:
+    """
+    A box where user chooses which days the rota will cover by submitting 
+    various paramters.
+    Returns a dictionary.
+    """
+    rota_ingredients = {}
+
+    start_date = st.date_input(
+        label="Start date",
+        min_value="today",
+        max_value=dt.date.today() + relativedelta(months=3),
+        key="rota_start_date",
+        help="""
+When should your rota start? 
+You can plan this up to 3 months in advance.
+"""
+    )
+
+    end_date = st.date_input(
+        label="End date",
+        value=dutils.end_of_quarter(start_date),
+        min_value=start_date + relativedelta(days=1),
+        max_value=start_date + relativedelta(months=12),
+        key="rota_end_date",
+        help="""
+What date does your rota go up to? 
+Remember not to plan too far ahead if things are likely to change.
+"""
+    )
+    
+    which_days = {}
+    all_days_of_week = dict(zip(range(7), calendar.day_name))
+    for day_num, day_name in all_days_of_week.items():
+        if day_num > 4:
+            default_day = False
+        else:
+            default_day = True
+
+        which_days[day_num] = st.checkbox(
+            label=day_name,
+            value=default_day,
+            key=f'{day_name.lower()}_selector',
+            help=f"Do you want {day_name}s on your rota?"
+        )
+    
+    st.write(which_days)

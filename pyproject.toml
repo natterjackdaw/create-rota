@@ -1,9 +1,19 @@
 [project]
 name = "create-rota"
 version = "0.1.0"
-description = "Add your description here"
+description = "Creates a rota based on parameter and fills it with names."
+keywords = ["streamlit", "planning", "rota", "team", "customer service"]
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "streamlit>=1.59.1",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.15.21",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
