@@ -1,5 +1,6 @@
 import datetime as dt
 from dateutil.relativedelta import relativedelta
+from typing import List
 
 
 def end_of_quarter(
@@ -42,3 +43,37 @@ def end_of_quarter(
         return theoretical_end_quarter
 
 
+def return_rota_dates(
+    start_date: dt.date,
+    end_date: dt.date,
+    allowed_days: List[int] = None
+) -> List[dt.date]:
+    """
+    Returns a list of all dates inbetween two dates, with any days not in 
+    allowed_days removed. Unless allowed_days is none, in which case, it will
+    include all days of the week.
+    
+    allowed_days: In the input list, Monday = 0 and Sunday = 6. 
+    None by default, so ignores day.
+    """
+
+    delta = end_date - start_date
+
+    rota_dates = [
+        start_date + d
+        for d in delta
+    ]
+
+    if allowed_days is None:
+        return rota_dates
+
+    if any([i for i in allowed_days]) < 0:
+        raise ValueError("Cannot have a negative value in list, minimum is 1 (Monday).")
+    if any([i for i in allowed_days]) > 6:
+        raise ValueError("Minimum allowed allowed_day is 6 (Sunday).")
+    
+    for date in rota_dates:
+        if date.weekday() not in allowed_days:
+            rota_dates.remove(date)
+
+    return rota_dates

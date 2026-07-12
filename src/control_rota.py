@@ -38,8 +38,10 @@ What date does your rota go up to?
 Remember not to plan too far ahead if things are likely to change.
 """
     )
+
+    rota_ingredients['start_date'] = start_date
+    rota_ingredients['end_date'] = end_date
     
-    which_days = {}
     all_days_of_week = dict(zip(range(7), calendar.day_name))
     for day_num, day_name in all_days_of_week.items():
         if day_num > 4:
@@ -47,11 +49,17 @@ Remember not to plan too far ahead if things are likely to change.
         else:
             default_day = True
 
-        which_days[day_num] = st.checkbox(
+        rota_ingredients[f'day{day_num}'] = st.checkbox(
             label=day_name,
             value=default_day,
             key=f'{day_name.lower()}_selector',
             help=f"Do you want {day_name}s on your rota?"
         )
     
-    st.write(which_days)
+    if st.button("Go", 
+                 shortcut="Cmd+Shift+D", 
+                 icon=:material/arrow_forward:):
+        return rota_ingredients
+    else:
+        return None
+    

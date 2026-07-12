@@ -18,7 +18,7 @@ def main():
 
     with st.sidebar:
 
-        cr.timings_go_box()
+        rota_date_dict = cr.timings_go_box()
 
 
 if __name__ == "__main__":
