@@ -56,24 +56,28 @@ def return_rota_dates(
     allowed_days: In the input list, Monday = 0 and Sunday = 6. 
     None by default, so ignores day.
     """
+    if start_date > end_date:
+        raise ValueError('start_date must be before end_date')
 
-    delta = end_date - start_date
+    days_between = (end_date - start_date).days
 
-    rota_dates = [
-        start_date + d
-        for d in delta
-    ]
+    if allowed_days:
 
-    if allowed_days is None:
-        return rota_dates
-
-    if any([i for i in allowed_days]) < 0:
-        raise ValueError("Cannot have a negative value in list, minimum is 1 (Monday).")
-    if any([i for i in allowed_days]) > 6:
-        raise ValueError("Minimum allowed allowed_day is 6 (Sunday).")
+        if any([i for i in allowed_days]) < 0:
+            raise ValueError("Cannot have a negative value in list, minimum is 1 (Monday).")
+        if any([i for i in allowed_days]) > 6:
+            raise ValueError("Minimum allowed allowed_day is 6 (Sunday).")
     
-    for date in rota_dates:
-        if date.weekday() not in allowed_days:
-            rota_dates.remove(date)
+    rota_dates = []
+
+    for d in range(days_between + 1):
+
+        day2add = start_date + relativedelta(days=d)
+
+        if allowed_days:
+            if day2add.weekday() not in allowed_days:
+                continue
+        
+        rota_dates.append(day2add)
 
     return rota_dates
