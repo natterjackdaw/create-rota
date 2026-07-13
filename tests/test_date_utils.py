@@ -38,7 +38,4 @@ def test_return_rota_dates(start_date, end_date, allowed_days, expected):
     
     actual = dutil.return_rota_dates(start_date, end_date, allowed_days)
 
-    print(actual)
-    print(expected)
-
     assert actual == expected

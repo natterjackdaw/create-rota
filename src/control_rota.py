@@ -1,4 +1,4 @@
-from typing import Dict
+from typing import Dict, Any
 import streamlit as st
 
 import calendar
@@ -8,12 +8,25 @@ from dateutil.relativedelta import relativedelta
 import src.date_utils as dutils
 
 
+def update_state(
+    name_of_state: str,
+    new_value_for_state: type[Any]
+):
+    """
+    A function to update the session_state
+    name_of_state: the key for the session state
+    new_value_for_state: what you would like to update it to
+    """
+    st.session_state[name_of_state] = new_value_for_state
+
+
 def timings_go_box() -> Dict:
     """
     A box where user chooses which days the rota will cover by submitting 
     various paramters.
     Returns a dictionary.
     """
+
     rota_ingredients = {}
 
     start_date = st.date_input(
@@ -71,10 +84,11 @@ Remember not to plan too far ahead if things are likely to change.
     else:
         rota_ingredients['allowed_days'] = allowed_days
     
-    if st.button(label="Go",
-                 shortcut="Cmd+Shift+D", 
-                 icon=":material/arrow_forward:"):
-        return rota_ingredients
-    else:
-        return None
+    st.button(
+        label="Go",
+        shortcut="Cmd+Shift+D", 
+        icon=":material/arrow_forward:",
+        on_click=update_state,
+        args=['rota_dict', rota_ingredients]
+    )
     
