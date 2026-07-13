@@ -42,6 +42,7 @@ Remember not to plan too far ahead if things are likely to change.
     rota_ingredients['start_date'] = start_date
     rota_ingredients['end_date'] = end_date
     
+    day_dict = {}
     all_days_of_week = dict(zip(range(7), calendar.day_name))
     for day_num, day_name in all_days_of_week.items():
         if day_num > 4:
@@ -49,16 +50,30 @@ Remember not to plan too far ahead if things are likely to change.
         else:
             default_day = True
 
-        rota_ingredients[f'day{day_num}'] = st.checkbox(
+        day_dict[day_num] = st.checkbox(
             label=day_name,
             value=default_day,
             key=f'{day_name.lower()}_selector',
             help=f"Do you want {day_name}s on your rota?"
         )
+
+    allowed_days = []
+    for day_num, allowed_bool in day_dict.items():
+        if allowed_bool:
+            allowed_days.append(day_num)
+
+    if len(allowed_days) == 7:
+        # if they are all ok then just return no list
+        rota_ingredients['allowed_days'] = None
+    elif len(allowed_days) == 0:
+        st.write('You have not selected any days, so will return all days')
+        rota_ingredients['allowed_days'] = None
+    else:
+        rota_ingredients['allowed_days'] = allowed_days
     
-    if st.button("Go", 
+    if st.button(label="Go",
                  shortcut="Cmd+Shift+D", 
-                 icon=:material/arrow_forward:):
+                 icon=":material/arrow_forward:"):
         return rota_ingredients
     else:
         return None

@@ -75,6 +75,7 @@ def return_rota_dates(
         day2add = start_date + relativedelta(days=d)
 
         if allowed_days:
+            # skip if day is not included
             if day2add.weekday() not in allowed_days:
                 continue
         
