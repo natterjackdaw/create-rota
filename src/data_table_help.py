@@ -1,24 +1,21 @@
 import datetime as dt
-import polars as pl
+import pandas as pd
 from typing import List
 
 
-def create_empty_from_date_list(
+def create_empty_table_from_dates(
     dates: List[dt.date]
 ):
     """
     Returns a table with the following columns:
      * date: dates
      * name: empty
-     * include: all True
     The idea is that the user will populate/customise this later.
     """
-    df = pl.DataFrame({
-        "date": dates
+    df = pd.DataFrame({
+        "Date": dates
     })
 
-    return df.select(
-        pl.col(dates),
-        pl.lit(None).alias('name'),
-        pl.lit(True).alias('include')
-    )
+    df['Name'] = None
+
+    return df
