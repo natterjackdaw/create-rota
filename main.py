@@ -34,9 +34,13 @@ def main():
         # st.write(st.session_state['rota_dict'])
 
 
-    cols = st.columns([8, 1])
+    tabs = st.tabs([
+        "1. Confirm dates",
+        "2. Add people",
+        "3. Results"
+    ])
 
-    with cols[0]:
+    with tabs[0]:
 
         if st.session_state['rota_dict'] is None:
             st.markdown(
@@ -101,9 +105,6 @@ def main():
                 args=["results_table", edited_empty_table]
             )
 
-    with cols[1]:
-
-        st.write('hi')
             
 
 if __name__ == "__main__":
