@@ -1,7 +1,7 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import datetime as dt
 import pandas as pd
-from typing import List
+from typing import List, Dict
 
 
 @dataclass
@@ -10,9 +10,10 @@ class person:
     Details about a person
     '''
     name: str
-    days_available: List[str]
+    days_available: list = field(default_factory=list)
+    unavailable: list = field(default_factory=list)
     fte: float = 1.0
-    unavailable: List[dt.date] = []
+
     
     
     def add_leave(
@@ -25,7 +26,7 @@ class person:
         if isinstance(date_unavailable, dt.date): 
             self.unavailable.append(date_unavailable)
         elif isinstance(date_unavailable, list):
-            self.unavailable.expand(date_unavailable)
+            self.unavailable.extend(date_unavailable)
         else:
             raise TypeError('unavailable should be datetime.date type or list')
 
