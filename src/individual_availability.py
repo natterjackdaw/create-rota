@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 import datetime as dt
-
+import pandas as pd
 from typing import List
 
 
@@ -18,7 +18,7 @@ class person:
     def add_leave(
             self,
             date_unavailable: dt.date | List[dt.date]
-    ):
+    ) -> None:
         '''
         Add dates that they are unavailable after init
         '''
@@ -33,5 +33,24 @@ class person:
 def dates_with_availability(
     dates_in_rota: List[dt.date],
     people: List[person]
-):
-    pass
+) -> Dict[dt.date, str]:
+    '''
+    Returns a dictionary of dates and names
+    '''
+
+    # inefficient - improve later?
+    output = {}
+
+    for d in dates_in_rota:
+
+        day = d.weekday()
+        options = []
+        for p in people:
+            if day not in p.days_available:
+                continue
+            if d in p.unavailable:
+                continue
+            options.append(p.name)
+        output[d] = options
+
+    return output
