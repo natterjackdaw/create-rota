@@ -16,6 +16,4 @@ def create_empty_table_from_dates(
         "Date": dates
     })
 
-    df['Name'] = None
-
     return df

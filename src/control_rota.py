@@ -20,6 +20,12 @@ def update_state(
     st.session_state[name_of_state] = new_value_for_state
 
 
+def clear_all_states():
+
+    for key in st.session_state.keys():
+        del st.session_state[key]
+
+
 def timings_go_box() -> Dict:
     """
     A box where user chooses which days the rota will cover by submitting 

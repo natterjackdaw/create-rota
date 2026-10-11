@@ -16,7 +16,16 @@ def main():
     if 'results_table' not in st.session_state:
         st.session_state['results_table'] = None
 
-    st.header("Team Rota Planner")
+    top_cols = st.columns(2)
+
+    with top_cols[0]:
+        st.header("Team Rota Planner")
+    with top_cols[1]:
+        st.button(
+            label="Start again!",
+            icon=":material/clear_all:",
+            on_click=cr.clear_all_states
+        )
 
     instructions = """
     Please use the options in the sidebar to control what the rota looks like.
@@ -75,21 +84,25 @@ def main():
 
             st.markdown(
                 """
-                **Delete** rows with dates that do not need covering,
-                such as bank holidays and Team Away days.
+                :wastebasket: **Delete** rows with dates that do not need covering,
+                such as bank holidays and Team Away days. To do so, hover over
+                the column to the left of the dates that you would like to 
+                delete, tick the boxes that you wish to delete, and press the 
+                bin symbol that appears next to the eye symbol at the top-right
+                of the table.
 
-                **Add** any additional dates, if you plan to do some bonus
-                days that need covering.
+                :heavy_plus_sign: **Add** rows by clicking on a row and then
+                selecting + icon that appears next to the eye. An empty row will
+                appear, edit, and add the date in the format dd/mm/yyyy.
 
                 When you are happy with the dates, press `Confirm dates`
-                below the table - .
+                below the table.
                 """
             )
 
             edited_empty_table = st.data_editor(
                 st.session_state['results_table'],
                 num_rows="dynamic",
-                disabled=['Name', 'Date'],
                 column_config={
                     "Date": st.column_config.DateColumn(
                         format='dddd DD MMMM YY'
