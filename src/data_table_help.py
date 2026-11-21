@@ -1,3 +1,4 @@
+import calendar
 import datetime as dt
 import pandas as pd
 from typing import List
@@ -5,7 +6,7 @@ from typing import List
 
 def create_empty_table_from_dates(
     dates: List[dt.date]
-):
+) -> pd.DataFrame:
     """
     Returns a table with the following columns:
      * date: dates
@@ -18,3 +19,24 @@ def create_empty_table_from_dates(
     return df
 
 
+def add_empty_table_for_people_details(
+    days_of_the_week: List[str],
+    number_of_rows: 2
+) -> pd.DataFrame:
+    """Creates an empty dataframe for names and days that they are available
+    days_of_the week controls rows: e.g., "Monday", "Tuesday"...
+    number_of_rows depends on number of people available for the rota.
+    """
+    # each row defined by dictionary
+    data = []
+    for i in range(number_of_rows):
+        row_dict = {
+            "Name": ""
+        }
+        for day_number in days_of_the_week:
+            day_name = calendar.day_name[day_number]
+            row_dict[day_name] = True
+        data.append(row_dict)
+
+    return pd.DataFrame(data)
+    

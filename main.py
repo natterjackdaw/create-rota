@@ -18,11 +18,6 @@ def main():
         st.session_state['results_table'] = None
         next_step_disabled=True       
 
-    if 'step' not in st.session_state:
-        st.session_state['step'] = None
-        back_disabled=True
-        next_step_disabled=True
-
     top_cols = st.columns(2)
 
     with top_cols[0]:
@@ -63,9 +58,6 @@ def main():
 
     with date_tab:
 
-        tab_num = 0
-        st.text(tab_num)
-
         if st.session_state['rota_dict'] is None:
             st.markdown(
                 """
@@ -97,9 +89,6 @@ def main():
 
             st.session_state['results_table'] = empty_table
 
-            if st.session_state['results_table'] == empty_table:
-                next_step_disabled=True
-
             st.markdown(
                 """
                 :wastebasket: **Delete** rows with dates that do not need covering,
@@ -114,7 +103,7 @@ def main():
                 appear, edit, and add the date in the format dd/mm/yyyy.
 
                 When you are happy with the dates, press `Confirm dates`
-                below the table.
+                below the table and move onto the next tab.
                 """
             )
 
@@ -139,14 +128,32 @@ def main():
             )
 
             if clicked:
+                st.toast('Go to the "2. Add people" tab!')
                 st.toast("Dates saved!")
+
+
+                
                 
 
     with people_tab:
 
-        tab_num = 1
+        number_of_individuals = st.number_input(
+            label="num_people",
+            min_value=2, max_value=20, step=1
+        )
 
-        st.text(tab_num)
+        with st.spinner("Loading results..."):
+            time.sleep(1)
+
+            people_df = dth.add_empty_table_for_people_details(
+                st.session_state['rota_dict']['allowed_days'],
+                number_of_individuals
+            )
+
+            availability_df = st.data_editor(
+                people_df,
+                num_rows="dynamic"
+            )
 
 
     with results_tab:
@@ -155,50 +162,6 @@ def main():
             time.sleep(1)
             st.text('placeholder')
 
-        tab_num = 2
-        back_disabled = False
-        next_step_disabled=True
-        st.text(tab_num)
-
-
-    # change step/stage
-    with st.container(horizontal=True):
-
-        if st.session_state['step'] in (None, tab_titles[0]):
-            back_disabled = True
-            tab_num = 0
-            next_step_disabled=False
-
-        if date_tab.open:
-            tab_num = 0
-            back_disabled = True
-            next_step_disabled=False
-        if people_tab.open:
-            tab_num = 1
-            back_disabled = False
-            next_step_disabled=False
-        if results_tab.open:
-           tab_num = 2
-           back_disabled = False
-           next_step_disabled=True
-
-        st.button(
-            label='Back',
-            icon=':material/arrow_back:',
-            on_click=cr.switch_tab,
-            args=(tab_titles[tab_num - 1],),
-            type="tertiary",
-            disabled=back_disabled
-        )
-
-        st.button(
-            label='Next step',
-            shortcut='Shift+Enter',
-            icon=':material/arrow_forward:',
-            on_click=cr.switch_tab,
-            args=(tab_titles[tab_num + 1],),
-            disabled=next_step_disabled
-        )
 
 if __name__ == "__main__":
     main()
