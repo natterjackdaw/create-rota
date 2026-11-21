@@ -9,7 +9,6 @@ def create_empty_table_from_dates(
     """
     Returns a table with the following columns:
      * date: dates
-     * name: empty
     The idea is that the user will populate/customise this later.
     """
     df = pd.DataFrame({
@@ -17,3 +16,5 @@ def create_empty_table_from_dates(
     })
 
     return df
+
+

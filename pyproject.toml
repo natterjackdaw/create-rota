@@ -1,7 +1,7 @@
 [project]
 name = "create-rota"
 version = "0.1.0"
-description = "Creates a rota based on parameter and fills it with names."
+description = "Creates a rota based on parameters and fills it with names."
 keywords = ["streamlit", "planning", "rota", "team", "customer service"]
 readme = "README.md"
 requires-python = ">=3.12"

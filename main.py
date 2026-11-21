@@ -1,4 +1,5 @@
 import streamlit as st
+import time
 
 import src.control_rota as cr
 import src.date_utils as dutils
@@ -15,6 +16,12 @@ def main():
 
     if 'results_table' not in st.session_state:
         st.session_state['results_table'] = None
+        next_step_disabled=True       
+
+    if 'step' not in st.session_state:
+        st.session_state['step'] = None
+        back_disabled=True
+        next_step_disabled=True
 
     top_cols = st.columns(2)
 
@@ -29,6 +36,8 @@ def main():
 
     instructions = """
     Please use the options in the sidebar to control what the rota looks like.
+    Don't worry if you need to remove bank holidays or add additional dates - 
+    you can do this later - just enter the general rota pattern.
 
     If you have any problems or would like to expand the scope of this app,
     please submit an Issue on GitHub.
@@ -42,14 +51,20 @@ def main():
 
         # st.write(st.session_state['rota_dict'])
 
-
-    tabs = st.tabs([
+    tab_titles = [
         "1. Confirm dates",
         "2. Add people",
         "3. Results"
-    ])
+    ]
 
-    with tabs[0]:
+    date_tab, people_tab, results_tab = st.tabs(
+        tab_titles, key="step"
+    )
+
+    with date_tab:
+
+        tab_num = 0
+        st.text(tab_num)
 
         if st.session_state['rota_dict'] is None:
             st.markdown(
@@ -82,6 +97,9 @@ def main():
 
             st.session_state['results_table'] = empty_table
 
+            if st.session_state['results_table'] == empty_table:
+                next_step_disabled=True
+
             st.markdown(
                 """
                 :wastebasket: **Delete** rows with dates that do not need covering,
@@ -110,15 +128,77 @@ def main():
                 }
             )
 
-            st.button(
+            # update / confirm dates
+            date_button_colour="primary"
+            clicked = st.button(
                 label='Confirm dates',
                 shortcut='Cmd+Shift+S',
                 icon=':material/update:',
                 on_click=cr.update_state,
-                args=["results_table", edited_empty_table]
+                args=["results_table", edited_empty_table],
             )
 
-            
+            if clicked:
+                st.toast("Dates saved!")
+                
+
+    with people_tab:
+
+        tab_num = 1
+
+        st.text(tab_num)
+
+
+    with results_tab:
+
+        with st.spinner("Loading results..."):
+            time.sleep(1)
+            st.text('placeholder')
+
+        tab_num = 2
+        back_disabled = False
+        next_step_disabled=True
+        st.text(tab_num)
+
+
+    # change step/stage
+    with st.container(horizontal=True):
+
+        if st.session_state['step'] in (None, tab_titles[0]):
+            back_disabled = True
+            tab_num = 0
+            next_step_disabled=False
+
+        if date_tab.open:
+            tab_num = 0
+            back_disabled = True
+            next_step_disabled=False
+        if people_tab.open:
+            tab_num = 1
+            back_disabled = False
+            next_step_disabled=False
+        if results_tab.open:
+           tab_num = 2
+           back_disabled = False
+           next_step_disabled=True
+
+        st.button(
+            label='Back',
+            icon=':material/arrow_back:',
+            on_click=cr.switch_tab,
+            args=(tab_titles[tab_num - 1],),
+            type="tertiary",
+            disabled=back_disabled
+        )
+
+        st.button(
+            label='Next step',
+            shortcut='Shift+Enter',
+            icon=':material/arrow_forward:',
+            on_click=cr.switch_tab,
+            args=(tab_titles[tab_num + 1],),
+            disabled=next_step_disabled
+        )
 
 if __name__ == "__main__":
     main()
