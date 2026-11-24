@@ -1,9 +1,10 @@
+import datetime as dt
 import streamlit as st
-import time
 
 import src.control_rota as cr
 import src.date_utils as dutils
 import src.data_table_help as dth
+import src.individual_availability as iav
 
 
 def main():
@@ -14,9 +15,15 @@ def main():
     if 'rota_dates' not in st.session_state:
         st.session_state['rota_dates'] = None
 
+    if 'dates_table' not in st.session_state:
+            st.session_state['dates_table'] = None
+
+    if 'people_table' not in st.session_state:
+            st.session_state['people_table'] = None   
+
     if 'results_table' not in st.session_state:
         st.session_state['results_table'] = None
-        next_step_disabled=True       
+
 
     top_cols = st.columns(2)
 
@@ -87,7 +94,7 @@ def main():
                 st.session_state['rota_dates']
             )
 
-            st.session_state['results_table'] = empty_table
+            st.session_state['dates_table'] = empty_table
 
             st.markdown(
                 """
@@ -108,14 +115,17 @@ def main():
             )
 
             edited_empty_table = st.data_editor(
-                st.session_state['results_table'],
+                st.session_state['dates_table'],
                 num_rows="dynamic",
+                on_change="rerun",
                 column_config={
                     "Date": st.column_config.DateColumn(
                         format='dddd DD MMMM YY'
                     )
                 }
             )
+
+            dates_to_submit = edited_empty_table["Date"].to_list()
 
             # update / confirm dates
             date_button_colour="primary"
@@ -124,30 +134,54 @@ def main():
                 shortcut='Cmd+Shift+S',
                 icon=':material/update:',
                 on_click=cr.update_state,
-                args=["results_table", edited_empty_table],
+                args=["rota_dates", dates_to_submit],
             )
 
             if clicked:
                 st.toast('Go to the "2. Add people" tab!')
-                st.toast("Dates saved!")
+                st.toast("Rota dates saved!")
 
+                time_submitted_rota_dates = dt.datetime.now().strftime("%H:%M")
+                st.write(f"Rota dates submitted (at {time_submitted_rota_dates})")
+                st.write("Go to next tab...")
 
                 
-                
+                submitted_dates = [d.strftime("%Y-%m-%d") for d in rota_dates]
+                st.write(', '.join(submitted_dates))
 
+                
     with people_tab:
 
-        number_of_individuals = st.number_input(
-            label="num_people",
-            min_value=2, max_value=20, step=1
-        )
+        if st.session_state['rota_dict'] is None:
+            st.markdown(
+                """
+                :material/arrow_back: 
+                To continue, open sidebar and submit the dates that you want to cover.
+                """)
 
-        with st.spinner("Loading results..."):
-            time.sleep(1)
+        else:
+
+            st.markdown(
+                """
+
+                Enter more appropriate names for your team and select which
+                days of the week they can cover.
+
+                :wastebasket: **Delete** rows with dates that do not need covering,
+                such as bank holidays and Team Away days. To do so, hover over
+                the column to the left of the dates that you would like to 
+                delete, tick the boxes that you wish to delete, and press the 
+                bin symbol that appears next to the eye symbol at the top-right
+                of the table.
+
+                :heavy_plus_sign: **Add** rows by clicking on a row and then
+                selecting + icon that appears next to the eye. An empty row will
+                appear, edit, and add the date in the format dd/mm/yyyy.
+                """
+            )
 
             people_df = dth.add_empty_table_for_people_details(
-                st.session_state['rota_dict']['allowed_days'],
-                number_of_individuals
+                st.session_state['rota_dict']['allowed_days']
             )
 
             availability_df = st.data_editor(
@@ -155,13 +189,55 @@ def main():
                 num_rows="dynamic"
             )
 
+            clicked_people = st.button(
+                label='Confirm people',
+                shortcut='Cmd+Shift+S',
+                icon=':material/update:',
+                on_click=cr.update_state,
+                args=["people_table", availability_df],
+            )
+
+            if clicked_people:
+                st.toast('Go to the final tab: 3. Results!')
+                st.toast('Human availablity updated')
+
+                time_submitted_people_info = dt.datetime.now().strftime("%H:%M")
+                st.write(f"Availability submitted (at {time_submitted_people_info})")
+                st.write("Go to next tab...")
+
+                st.dataframe(st.session_state['people_table'])
 
     with results_tab:
 
-        with st.spinner("Loading results..."):
-            time.sleep(1)
-            st.text('placeholder')
+        missing_condition = (
+            st.session_state['people_table'] is None
+            or st.session_state['dates_table'] is None
+        )
 
+        if missing_condition:
+
+            st.markdown(
+                """
+                This tab is where your results will be once you have filled out 
+                the other tabs.
+                """
+            )
+
+        else:
+
+            with st.spinner("Loading results..."):
+
+                nrows = st.session_state['people_table']
+
+                # people_list = []
+                # for row in .itertuples(name="Name"):
+                #     people_list.append(row)
+
+                # st.write(people_list)
+
+
+
+            
 
 if __name__ == "__main__":
     main()

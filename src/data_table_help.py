@@ -4,6 +4,8 @@ import pandas as pd
 from typing import List
 
 
+
+
 def create_empty_table_from_dates(
     dates: List[dt.date]
 ) -> pd.DataFrame:
@@ -21,17 +23,18 @@ def create_empty_table_from_dates(
 
 def add_empty_table_for_people_details(
     days_of_the_week: List[str],
-    number_of_rows: 2
 ) -> pd.DataFrame:
     """Creates an empty dataframe for names and days that they are available
     days_of_the week controls rows: e.g., "Monday", "Tuesday"...
     number_of_rows depends on number of people available for the rota.
+
     """
     # each row defined by dictionary
+    fake_names = ['Blossom', 'Bubbles', 'Buttercup']
     data = []
-    for i in range(number_of_rows):
+    for i in range(len(fake_names)):
         row_dict = {
-            "Name": ""
+            "Name": fake_names[i]
         }
         for day_number in days_of_the_week:
             day_name = calendar.day_name[day_number]
