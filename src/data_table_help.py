@@ -3,22 +3,44 @@ import datetime as dt
 import pandas as pd
 from typing import List
 
+import streamlit as st
 
 
+# def create_empty_table_from_dates(
+#     dates: List[dt.date]
+# ) -> pd.DataFrame:
+#     """
+#     Returns a table with the following columns:
+#      * date: dates
+#     The idea is that the user will populate/customise this later.
+#     """
+#     df = pd.DataFrame({
+#         "Date": dates
+#     })
 
-def create_empty_table_from_dates(
-    dates: List[dt.date]
-) -> pd.DataFrame:
+#     return df
+
+def date_toggle(
+    date_list: List[dt.date]
+) -> List[dt.date]:
     """
-    Returns a table with the following columns:
-     * date: dates
-    The idea is that the user will populate/customise this later.
+    From a list of dates, gives the user a change to select them
+    date_list: initial list of dates
+    Returns a list of dates, with unselected ones removed.
     """
-    df = pd.DataFrame({
-        "Date": dates
-    })
+    date_selection = {}
+    for date in date_list:
 
-    return df
+        date_str = date.strftime("%a %d %b %Y")
+        date_selection[date] = st.checkbox(
+            label=date_str, value=True
+        )
+
+    return [
+        k for k, v 
+        in date_selection.items()
+        if v == True
+    ]
 
 
 def add_empty_table_for_people_details(

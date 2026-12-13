@@ -15,8 +15,8 @@ def main():
     if 'rota_dates' not in st.session_state:
         st.session_state['rota_dates'] = None
 
-    if 'dates_table' not in st.session_state:
-            st.session_state['dates_table'] = None
+    # if 'dates_table' not in st.session_state:
+    #     st.session_state['dates_table'] = None
 
     if 'people_table' not in st.session_state:
             st.session_state['people_table'] = None   
@@ -48,6 +48,12 @@ def main():
     st.markdown(instructions)
 
     with st.sidebar:
+
+        st.button(
+            label="Start again!",
+            icon=":material/clear_all:",
+            on_click=cr.clear_all_states
+        )
 
         cr.timings_go_box()
 
@@ -90,54 +96,19 @@ def main():
 
         if st.session_state['rota_dates']:
 
-            empty_table = dth.create_empty_table_from_dates(
-                st.session_state['rota_dates']
-            )
+            st.write(st.session_state['rota_dates'])
 
-            st.session_state['dates_table'] = empty_table
+            with st.form("confirmed dates"):
 
-            st.markdown(
-                """
-                :wastebasket: **Delete** rows with dates that do not need covering,
-                such as bank holidays and Team Away days. To do so, hover over
-                the column to the left of the dates that you would like to 
-                delete, tick the boxes that you wish to delete, and press the 
-                bin symbol that appears next to the eye symbol at the top-right
-                of the table.
+                final_dates = dth.date_toggle(st.session_state['rota_dates'])
 
-                :heavy_plus_sign: **Add** rows by clicking on a row and then
-                selecting + icon that appears next to the eye. An empty row will
-                appear, edit, and add the date in the format dd/mm/yyyy.
+                dates_confirmed = st.form_submit_button("Confirm dates")
 
-                When you are happy with the dates, press `Confirm dates`
-                below the table and move onto the next tab.
-                """
-            )
+            if dates_confirmed:
 
-            edited_empty_table = st.data_editor(
-                st.session_state['dates_table'],
-                num_rows="dynamic",
-                on_change="rerun",
-                column_config={
-                    "Date": st.column_config.DateColumn(
-                        format='dddd DD MMMM YY'
-                    )
-                }
-            )
+                st.session_state['rota_dates'] = final_dates
+                st.write(st.session_state['rota_dates'])
 
-            dates_to_submit = edited_empty_table["Date"].to_list()
-
-            # update / confirm dates
-            date_button_colour="primary"
-            clicked = st.button(
-                label='Confirm dates',
-                shortcut='Cmd+Shift+S',
-                icon=':material/update:',
-                on_click=cr.update_state,
-                args=["rota_dates", dates_to_submit],
-            )
-
-            if clicked:
                 st.toast('Go to the "2. Add people" tab!')
                 st.toast("Rota dates saved!")
 
@@ -145,9 +116,21 @@ def main():
                 st.write(f"Rota dates submitted (at {time_submitted_rota_dates})")
                 st.write("Go to next tab...")
 
-                
                 submitted_dates = [d.strftime("%Y-%m-%d") for d in rota_dates]
                 st.write(', '.join(submitted_dates))
+
+            # # update / confirm dates
+            # date_button_colour="primary"
+            # clicked = st.button(
+            #     label='Confirm dates',
+            #     shortcut='Cmd+Shift+S',
+            #     icon=':material/update:',
+            #     on_click=cr.update_state,
+            #     args=["rota_dates", dates_to_submit],
+            # )
+
+            # if clicked:
+            #     
 
                 
     with people_tab:
@@ -211,7 +194,7 @@ def main():
 
         missing_condition = (
             st.session_state['people_table'] is None
-            or st.session_state['dates_table'] is None
+            and st.session_state['rota_dates'] is None
         )
 
         if missing_condition:

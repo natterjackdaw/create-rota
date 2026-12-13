@@ -4,12 +4,15 @@ from typing import List
 
 
 def end_of_quarter(
-    start_date: dt.date = dt.date.today()
+    start_date: dt.date = dt.date.today(),
+    min_days_to_return_end_of_next_quarter: int = 14
 ) -> dt.date:
     """
     Takes a date and finds the end date of that financial quarter.
-    If input date is the end of the quarter, it finds the end of the next 
+    If input date is near the end of the quarter, it finds the end of the next 
     quarter.
+    min_days_to_return_end_of_next_quarter defines how many days from the
+    end of the current quarter until it returns the end of the next quarter.
     """
     m = start_date.month
 
@@ -30,8 +33,9 @@ def end_of_quarter(
         end_month = 12
 
     theoretical_end_quarter = dt.date(start_date.year, end_month, end_day)
+    date2compare = theoretical_end_quarter - relativedelta(days=min_days_to_return_end_of_next_quarter)
 
-    if start_date == theoretical_end_quarter:
+    if start_date >= date2compare:
         three_months_later = theoretical_end_quarter + relativedelta(months=3)
         new_end_month = three_months_later.month
         if new_end_month in [6, 9]:
