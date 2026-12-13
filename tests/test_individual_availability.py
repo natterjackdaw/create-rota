@@ -3,7 +3,7 @@ import pandas as pd
 
 from src.individual_availability import (
     person, dates_with_availability, 
-    df_to_person_list
+    df_to_person_list, assign_randomly
 )
 
 
@@ -93,4 +93,23 @@ def test_dates_with_availability():
     )
 
     assert expected == actual
+
+
+def test_assign_randomly():
+
+    input = {
+        dt.date(2026,8,5): ['Frodo', 'Sam', 'Boromir'],
+        dt.date(2026,8,6): ['Frodo', 'Sam', 'Aragorn', 'Legolas', 'Gimli'],
+        dt.date(2026,8,7): ['Frodo','Legolas', 'Gimli'],
+        dt.date(2026,8,8): ['Frodo', 'Golumn', 'Legolas', 'Gimli'],
+        dt.date(2026,8,9): ['Frodo', 'Sam', 'Pippin', 'Merry']
+    }
+
+    # test that the correct number of columns created
+
+    df_test_1 = assign_randomly(input, 1)
+    assert len(df_test_1.columns) == 2
+
+    df_test_2 = assign_randomly(input, 2)
+    assert len(df_test_2.columns) == 3
 

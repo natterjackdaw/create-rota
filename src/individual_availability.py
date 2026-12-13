@@ -1,4 +1,5 @@
 import calendar
+from collections import defaultdict
 from dataclasses import dataclass, field
 import datetime as dt
 import pandas as pd
@@ -112,23 +113,24 @@ def assign_randomly(
     num_people_per_day: number of people assigned to each date 
     (default is 1 person)
     """
-    dict4df = {}
+    dict4df = defaultdict(list)
     for key in date_dict.keys():
         
-        dict4df['Date'] = key
+        dict4df['Date'].append(key)
         possible_people = date_dict[key]
 
         # if you only need one person per day
         if num_people_per_day == 1:
             random_person = random.choice(possible_people)
-            dict4df["Person"] = random_person
+            dict4df["Person"].append(random_person)
 
-        # more than one person
-        for i in range(num_people_per_day):
+        else:
+            # more than one person
+            for i in range(num_people_per_day):
 
-            person_col_name = f"Person {i+1}"
-            random_index = random.randrange(len(possible_people))
-            random_person = possible_people.pop(random_index)
-            dict4df[person_col_name] = random_person
+                person_col_name = f"Person {i+1}"
+                random_index = random.randrange(len(possible_people))
+                random_person = possible_people.pop(random_index)
+                dict4df[person_col_name].append(random_person)
 
     return pd.DataFrame(dict4df)

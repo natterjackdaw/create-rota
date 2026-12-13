@@ -1,4 +1,8 @@
 import datetime as dt
+import pandas as pd
+
+import plotly.graph_objects as go
+import plotly.express as px
 import streamlit as st
 
 import src.control_rota as cr
@@ -231,13 +235,41 @@ def main():
                         iav.df_to_person_list(st.session_state['people_table'])
                     )
 
-            df_rota = iav.assign_randomly(assigning_dict, people_needed)
+                    df_rota = iav.assign_randomly(assigning_dict, people_needed)
 
-            st.dataframe(df_rota)
+                    cols = st.columns(2)
+
+                    with cols[0]:
+
+                        st.write("Proposed rota")
+
+                        st.dataframe(df_rota)
+
+                    with cols[1]:
+
+                        st.write("Who appears most?")
 
 
+                        if people_needed == 1:
+                            results_plot = px.histogram(df_rota, x="Person")
+                        else:
+                            all_assignments = []
+                            for i in range(people_needed):
+                                ipeople = list(df_rota[f"Person {i+1}"])
+                                all_assignments.extend(ipeople)
+                            results_plot = px.histogram(all_assignments)
 
-            
+                        st.plotly_chart(results_plot)
+
+                st.markdown(
+                    """
+                    Sadly I haven't done anything fancy to distribute assignments
+                    equally.
+                    Therefore, for now, your best bet is to keep pressing 
+                    'Create rota' until you get something approximately equal,
+                    export CSV, then amend until you're happy!
+                    """
+                )
 
 if __name__ == "__main__":
     main()
