@@ -1,3 +1,4 @@
+import calendar
 from dataclasses import dataclass, field
 import datetime as dt
 import pandas as pd
@@ -8,13 +9,13 @@ from typing import List, Dict
 class person:
     '''
     Details about a person
+    TODO: add unavailable and fte to code
     '''
     name: str
     days_available: list = field(default_factory=list)
     unavailable: list = field(default_factory=list)
     fte: float = 1.0
-
-    
+ 
     
     def add_leave(
             self,
@@ -29,6 +30,49 @@ class person:
             self.unavailable.extend(date_unavailable)
         else:
             raise TypeError('unavailable should be datetime.date type or list')
+
+
+def df_to_person_list(
+    people_df: pd.DataFrame
+) -> List[person]:
+    """
+    Go from a dataframe with people's details to a list
+    of people using the person class.
+    people_df needs the columns Name and days of the week.
+    TODO: future work needs to use unavailable and fte, for now use default
+    """
+    day_name_columns = [
+        dname for dname
+        in calendar.day_name
+        if dname in people_df.columns
+    ]
+
+    people = []
+    for index, row in people_df.iterrows():
+        days_available = []
+        for dname in day_name_columns:
+            if row[dname] == True:
+                days_available.append(calendar.day_name.index(dname))
+        people.append(person(name=row["Name"], days_available=days_available))
+
+    return people
+
+
+def iterrows_people(
+    df: pd.DataFrame,
+    days_of_week_cols: List[str],
+    name_col: str = "name"
+):
+    """
+    Loops through the availability table
+    to produce people
+    TODO: add unavailable and fte to code
+    """
+    nrows = len(df.index)
+    people = []
+    for i in range(nrows):
+        row = next(df.iterrows())
+        name = row[name_col]
 
 
 def dates_with_availability(
