@@ -6,19 +6,19 @@ from typing import List
 import streamlit as st
 
 
-# def create_empty_table_from_dates(
-#     dates: List[dt.date]
-# ) -> pd.DataFrame:
-#     """
-#     Returns a table with the following columns:
-#      * date: dates
-#     The idea is that the user will populate/customise this later.
-#     """
-#     df = pd.DataFrame({
-#         "Date": dates
-#     })
+def create_empty_table_from_dates(
+    dates: List[dt.date]
+) -> pd.DataFrame:
+    """
+    Returns a table with the following columns:
+     * date: dates
+    The idea is that the user will populate/customise this later.
+    """
+    df = pd.DataFrame({
+        "Date": dates
+    })
 
-#     return df
+    return df
 
 def date_toggle(
     date_list: List[dt.date]

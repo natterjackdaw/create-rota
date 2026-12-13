@@ -194,7 +194,7 @@ def main():
 
         missing_condition = (
             st.session_state['people_table'] is None
-            and st.session_state['rota_dates'] is None
+            or st.session_state['rota_dates'] is None
         )
 
         if missing_condition:
@@ -208,15 +208,24 @@ def main():
 
         else:
 
-            with st.spinner("Loading results..."):
+            create_rota_button = st.button(
+                label='Create rota!',
+                shortcut='Cmd+Shift+S',
+                icon=':material/shuffle:'
+            )
 
-                nrows = st.session_state['people_table']
+            if create_rota_button:
 
-                # people_list = []
-                # for row in .itertuples(name="Name"):
-                #     people_list.append(row)
+                with st.spinner("Loading results..."):
 
-                # st.write(people_list)
+                    # nrows = st.session_state['people_table']
+
+                    assigning_dict = iav.dates_with_availability(
+                        st.session_state['rota_dates'],
+                        iav.df_to_person_list(st.session_state['people_table'])
+                    )
+
+                    
 
 
 

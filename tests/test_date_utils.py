@@ -9,7 +9,7 @@ eoq_test = [
     (dt.date(2025,1,10), dt.date(2025,3,31)),
     (dt.date(2025,12,31), dt.date(2026,3,31,)),
     (dt.date(2050,8,30), dt.date(2050,9,30)),
-    (dt.date(2029,3,25), dt.date(2029,6,30)) # should test the other param
+    (dt.date(2029,3,25), dt.date(2029,6,30))
 
 ]
 @pytest.mark.parametrize("input, expected", eoq_test)

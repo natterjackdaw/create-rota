@@ -52,27 +52,27 @@ def df_to_person_list(
         days_available = []
         for dname in day_name_columns:
             if row[dname] == True:
-                days_available.append(calendar.day_name.index(dname))
+                days_available.append(list(calendar.day_name).index(dname))
         people.append(person(name=row["Name"], days_available=days_available))
 
     return people
 
 
-def iterrows_people(
-    df: pd.DataFrame,
-    days_of_week_cols: List[str],
-    name_col: str = "name"
-):
-    """
-    Loops through the availability table
-    to produce people
-    TODO: add unavailable and fte to code
-    """
-    nrows = len(df.index)
-    people = []
-    for i in range(nrows):
-        row = next(df.iterrows())
-        name = row[name_col]
+# def iterrows_people(
+#     df: pd.DataFrame,
+#     days_of_week_cols: List[str],
+#     name_col: str = "name"
+# ):
+#     """
+#     Loops through the availability table
+#     to produce people
+#     TODO: add unavailable and fte to code
+#     """
+#     nrows = len(df.index)
+#     people = []
+#     for i in range(nrows):
+#         row = next(df.iterrows())
+#         name = row[name_col]
 
 
 def dates_with_availability(

@@ -1,6 +1,10 @@
 import datetime as dt
+import pandas as pd
 
-from src.individual_availability import person, dates_with_availability
+from src.individual_availability import (
+    person, dates_with_availability, 
+    df_to_person_list
+)
 
 
 def test_person():
@@ -27,10 +31,26 @@ def test_person():
     ]
 
 
+def test_df_to_person_list():
+
+    df_input = pd.DataFrame({
+        "Name": ["Sauron", "Gandalf"],
+        "Monday": [False, True],
+        "Tuesday": [True, True]
+    })
+
+    expected = [
+        person("Sauron", [1]),
+        person("Gandalf", [0, 1])
+    ]
+
+    assert df_to_person_list(df_input) == expected
+
+
 def test_dates_with_availability():
 
     max = person(
-        name='Max',
+        name='Frodo',
         days_available=[0,2,3,4,5,6], # not Tuesday
         unavailable=[dt.date(2026,8,3)] # Monday
     )
@@ -42,7 +62,7 @@ def test_dates_with_availability():
     )
 
     ali = person(
-        name='Ali',
+        name='Legolas',
         days_available=[0,4,5], # Mon, Fri, Sat
         unavailable=[dt.date(2026,8,7)] # Friday
     )
@@ -58,13 +78,13 @@ def test_dates_with_availability():
     ]
 
     expected = {
-        dt.date(2026,8,3): ['Ali'],
+        dt.date(2026,8,3): ['Legolas'],
         dt.date(2026,8,4): [],
-        dt.date(2026,8,5): ['Max', 'Sam'],
-        dt.date(2026,8,6): ['Max', 'Sam'],
-        dt.date(2026,8,7): ['Max'],
-        dt.date(2026,8,8): ['Max', 'Ali'],
-        dt.date(2026,8,9): ['Max']
+        dt.date(2026,8,5): ['Frodo', 'Sam'],
+        dt.date(2026,8,6): ['Frodo', 'Sam'],
+        dt.date(2026,8,7): ['Frodo'],
+        dt.date(2026,8,8): ['Frodo', 'Legolas'],
+        dt.date(2026,8,9): ['Frodo']
     }
 
     actual = dates_with_availability(
