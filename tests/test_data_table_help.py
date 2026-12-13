@@ -20,8 +20,7 @@ def basic_test_create_empty_table_from_dates():
     ]
 
     expected = pd.DataFrame({
-        "Date": random_dates,
-        "Name": empty_names
+        "Date": random_dates
     })
 
     assert expected == dth.create_empty_table_from_dates(random_dates)

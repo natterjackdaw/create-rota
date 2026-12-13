@@ -20,6 +20,18 @@ def update_state(
     st.session_state[name_of_state] = new_value_for_state
 
 
+def switch_tab(tab):
+        st.session_state.step = tab
+        
+
+def clear_all_states() -> None:
+    '''
+    Start the process again
+    '''
+    for key in st.session_state.keys():
+        del st.session_state[key]
+
+
 def timings_go_box() -> Dict:
     """
     A box where user chooses which days the rota will cover by submitting 
@@ -32,7 +44,7 @@ def timings_go_box() -> Dict:
     start_date = st.date_input(
         label="Start date",
         min_value="today",
-        max_value=dt.date.today() + relativedelta(months=3),
+        max_value=dt.date.today() + relativedelta(months=24),
         key="rota_start_date",
         help="""
 When should your rota start? 
@@ -44,7 +56,7 @@ You can plan this up to 3 months in advance.
         label="End date",
         value=dutils.end_of_quarter(start_date),
         min_value=start_date + relativedelta(days=1),
-        max_value=start_date + relativedelta(months=12),
+        max_value=start_date + relativedelta(months=24),
         key="rota_end_date",
         help="""
 What date does your rota go up to? 
@@ -91,4 +103,3 @@ Remember not to plan too far ahead if things are likely to change.
         on_click=update_state,
         args=['rota_dict', rota_ingredients]
     )
-    
