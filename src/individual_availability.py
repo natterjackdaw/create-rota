@@ -2,6 +2,7 @@ import calendar
 from dataclasses import dataclass, field
 import datetime as dt
 import pandas as pd
+import random
 from typing import List, Dict
 
 
@@ -67,6 +68,7 @@ def df_to_person_list(
 #     Loops through the availability table
 #     to produce people
 #     TODO: add unavailable and fte to code
+#     TODO: delete this commented out code unless I find a use
 #     """
 #     nrows = len(df.index)
 #     people = []
@@ -99,3 +101,34 @@ def dates_with_availability(
         output[d] = options
 
     return output
+
+
+def assign_randomly(
+    date_dict: Dict[dt.date, str],
+    num_people_per_day: int = 1
+) -> pd.DataFrame:
+    """Assign available people to a date.
+    date_dict: a dictionary of dates with number of people available
+    num_people_per_day: number of people assigned to each date 
+    (default is 1 person)
+    """
+    dict4df = {}
+    for key in date_dict.keys():
+        
+        dict4df['Date'] = key
+        possible_people = date_dict[key]
+
+        # if you only need one person per day
+        if num_people_per_day == 1:
+            random_person = random.choice(possible_people)
+            dict4df["Person"] = random_person
+
+        # more than one person
+        for i in range(num_people_per_day):
+
+            person_col_name = f"Person {i+1}"
+            random_index = random.randrange(len(possible_people))
+            random_person = possible_people.pop(random_index)
+            dict4df[person_col_name] = random_person
+
+    return pd.DataFrame(dict4df)

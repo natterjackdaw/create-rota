@@ -208,6 +208,14 @@ def main():
 
         else:
 
+            nrows = st.session_state['people_table'].shape[0]
+
+            people_needed = st.number_input(
+                label="People to assign each day",
+                min_value=1, max_value=nrows-1,
+                step=1
+            )
+
             create_rota_button = st.button(
                 label='Create rota!',
                 shortcut='Cmd+Shift+S',
@@ -218,14 +226,14 @@ def main():
 
                 with st.spinner("Loading results..."):
 
-                    # nrows = st.session_state['people_table']
-
                     assigning_dict = iav.dates_with_availability(
                         st.session_state['rota_dates'],
                         iav.df_to_person_list(st.session_state['people_table'])
                     )
 
-                    
+            df_rota = iav.assign_randomly(assigning_dict, people_needed)
+
+            st.dataframe(df_rota)
 
 
 
