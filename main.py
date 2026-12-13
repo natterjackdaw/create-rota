@@ -263,7 +263,7 @@ def main():
 
                 st.markdown(
                     """
-                    Sadly I haven't done anything fancy to distribute assignments
+                    Sadly, I haven't done anything fancy to distribute assignments
                     equally.
                     Therefore, for now, your best bet is to keep pressing 
                     'Create rota' until you get something approximately equal,
