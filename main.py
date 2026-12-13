@@ -100,8 +100,6 @@ def main():
 
         if st.session_state['rota_dates']:
 
-            st.write(st.session_state['rota_dates'])
-
             with st.form("confirmed dates"):
 
                 final_dates = dth.date_toggle(st.session_state['rota_dates'])
@@ -111,7 +109,6 @@ def main():
             if dates_confirmed:
 
                 st.session_state['rota_dates'] = final_dates
-                st.write(st.session_state['rota_dates'])
 
                 st.toast('Go to the "2. Add people" tab!')
                 st.toast("Rota dates saved!")
@@ -122,19 +119,6 @@ def main():
 
                 submitted_dates = [d.strftime("%Y-%m-%d") for d in rota_dates]
                 st.write(', '.join(submitted_dates))
-
-            # # update / confirm dates
-            # date_button_colour="primary"
-            # clicked = st.button(
-            #     label='Confirm dates',
-            #     shortcut='Cmd+Shift+S',
-            #     icon=':material/update:',
-            #     on_click=cr.update_state,
-            #     args=["rota_dates", dates_to_submit],
-            # )
-
-            # if clicked:
-            #     
 
                 
     with people_tab:
@@ -191,8 +175,6 @@ def main():
                 time_submitted_people_info = dt.datetime.now().strftime("%H:%M")
                 st.write(f"Availability submitted (at {time_submitted_people_info})")
                 st.write("Go to next tab...")
-
-                st.dataframe(st.session_state['people_table'])
 
     with results_tab:
 
