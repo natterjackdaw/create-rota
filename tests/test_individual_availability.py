@@ -11,7 +11,8 @@ def test_person():
 
     bob = person(
         name='Bob',
-        days_available=[0,6]
+        days_available=[0,6],
+        fte=0.6
     )
 
     bob.add_leave(dt.date(2026,5,2))
@@ -29,6 +30,8 @@ def test_person():
     assert kim.unavailable == [
         dt.date(2026,5,17), dt.date(2026,12,24), dt.date(2026,12,27)
     ]
+
+
 
 
 def test_df_to_person_list():

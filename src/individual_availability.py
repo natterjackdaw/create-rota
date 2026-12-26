@@ -9,16 +9,30 @@ from typing import List, Dict
 
 @dataclass
 class person:
-    '''
+    """
     Details about a person
     TODO: add unavailable and fte to code
-    '''
+    """
     name: str
     days_available: list = field(default_factory=list)
     unavailable: list = field(default_factory=list)
     fte: float = 1.0
  
-    
+    def __post_init__(self):
+        self._validate_full_time_equivalent_val()
+
+    def _validate_full_time_equivalent_val(self):
+        """
+        FTE needs to be between 0.0 and 1.0
+        """
+        if 0.0 <= self.fte <= 1.0 == False:
+            raise ValueError(
+                f"{self.fte} needs to be a value between 0 and 1."
+                "For example, if someone does:"
+                "1 hour per week (where full time is 40 hours), they would have the value 0.025"
+                "37.5 hours per week (where full time is 37.5 hours), they would have the value 1.0"
+            )
+
     def add_leave(
             self,
             date_unavailable: dt.date | List[dt.date]
@@ -55,6 +69,7 @@ def df_to_person_list(
         for dname in day_name_columns:
             if row[dname] == True:
                 days_available.append(list(calendar.day_name).index(dname))
+        
         people.append(person(name=row["Name"], days_available=days_available))
 
     return people
@@ -114,6 +129,8 @@ def assign_randomly(
     (default is 1 person)
     """
     dict4df = defaultdict(list)
+
+
     for key in date_dict.keys():
         
         dict4df['Date'].append(key)
@@ -134,3 +151,11 @@ def assign_randomly(
                 dict4df[person_col_name].append(random_person)
 
     return pd.DataFrame(dict4df)
+
+
+def assign_randomly_fairer(
+    date_dict: Dict[dt.date, str],
+    people: List[person],
+    num_people_per_day: int = 1
+):
+    pass
